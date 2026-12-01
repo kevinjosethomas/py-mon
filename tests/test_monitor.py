@@ -177,8 +177,8 @@ class TestMonitorInitialization:
         monitor = Monitor(args)
 
         src_handler, docs_handler = monitor.event_handlers
-        assert src_handler.patterns == ["*.py"]
-        assert docs_handler.patterns == ["*"]
+        assert src_handler.patterns == ["*.py", "**/*.py"]
+        assert docs_handler.patterns == ["*", "**/*"]
 
     def test_default_ignore_patterns_applied(self):
         """Handlers should ignore __pycache__/.git noise by default."""

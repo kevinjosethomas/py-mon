@@ -16,7 +16,18 @@ DEFAULT_IGNORE_PATTERNS = [
     "*.pyo",
     "*/.git",
     "*/.git/*",
+    # watchdog 7 matches patterns against the path relative to the watched
+    # directory, and "*" no longer spans directories
+    "**/__pycache__/**",
+    "**/.git",
+    "**/.git/**",
 ]
+
+
+def _anywhere(patterns):
+    """Match each pattern in subdirectories too (watchdog 7 needs "**/")."""
+    return patterns + ["**/" + p for p in patterns if not p.startswith("**/")]
+
 
 # Milliseconds to wait after the last detected change before restarting,
 # so editor save sequences (create + modify + move) trigger one restart
@@ -112,8 +123,8 @@ class Monitor:
 
         for directory, pattern in self.watch_items:
             handler = PatternMatchingEventHandler(
-                patterns=[pattern],
-                ignore_patterns=self.ignore_patterns + DEFAULT_IGNORE_PATTERNS,
+                patterns=_anywhere([pattern]),
+                ignore_patterns=_anywhere(self.ignore_patterns + DEFAULT_IGNORE_PATTERNS),
             )
 
             handler.on_modified = self._handle_event
